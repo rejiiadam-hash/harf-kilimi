@@ -29,11 +29,12 @@ def main():
         sys.exit(f"error: {wpath} has no 'targets' array")
     targets = [w for w in data.get("targets", []) if isinstance(w, str)]
     extra = [w for w in data.get("extra", []) if isinstance(w, str)]
-    bad = [w for w in targets + extra if not WORD_RE.match(w)]
+    no_target = [w for w in data.get("noTarget", []) if isinstance(w, str)]
+    bad = [w for w in targets + extra + no_target if not WORD_RE.match(w)]
     if bad:
         print(f"warning: {len(bad)} words do not match the pattern and will be ignored, e.g. {bad[:5]}", file=sys.stderr)
     payload = {"lang": data.get("lang", "tr"), "version": data.get("version", 1),
-               "targets": targets, "extra": extra}
+               "targets": targets, "extra": extra, "noTarget": no_target}
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     js = js.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
@@ -46,7 +47,7 @@ def main():
     dst = os.path.join(HERE, "dist", "index.html")
     with open(dst, "w", encoding="utf-8") as f:
         f.write(out)
-    print(f"built {dst} from {wpath}: {len(targets)} targets, {len(extra)} extra, {len(out.encode('utf-8'))//1024} KB")
+    print(f"built {dst} from {wpath}: {len(targets)} targets, {len(extra)} extra, {len(no_target)} bonus-only, {len(out.encode('utf-8'))//1024} KB")
 
 
 if __name__ == "__main__":

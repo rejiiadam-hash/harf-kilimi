@@ -145,6 +145,32 @@ button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 #shuf{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.3);color:var(--cream);font-size:28px;font-weight:700;
   display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(244,233,216,.25)}
 #shuf:active{transform:scale(.92)}
+#shuf svg{width:56%;height:56%}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.wstat{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.wstat span{background:rgba(43,27,23,.08);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+/* visual polish */
+.lvl{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1}
+#gProg{display:block;width:min(150px,40vw);height:6px;border-radius:3px;background:rgba(0,0,0,.3);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+#gProg b{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--saffron),var(--gold));transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+.row.woven .rowin::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:2;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%) no-repeat;background-size:250% 100%;animation:shine .9s ease-out .15s both}
+.cell{box-shadow:inset 0 2px 3px rgba(0,0,0,.18)}
+.tile.sel{animation:pop .18s ease-out}
+#thread polyline.under{stroke:#7a4b0e;stroke-width:12;filter:none;opacity:.55}
+#thread polyline.hi{stroke:rgba(255,246,214,.75);stroke-width:2.5;filter:none}
+.hbtn.poor{opacity:.55}
+.hbtn.poor .cost{color:var(--err);opacity:1}
+.logo{animation:sway 5s ease-in-out infinite}
+.title{background:linear-gradient(180deg,#fff8e6 0%,var(--cream) 45%,#e8c98f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));text-shadow:none}
+.title small{color:var(--cream);-webkit-text-fill-color:var(--cream)}
+#winKilim .kil::before,#winKilim .kil::after{height:12px;background:repeating-linear-gradient(90deg,var(--cream) 0 3px,transparent 3px 7px)}
+#winKilim .kil::before{top:-6px}#winKilim .kil::after{bottom:-6px}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes pop{0%{transform:scale(1)}60%{transform:scale(1.2)}100%{transform:scale(1.12)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(2deg) translateY(-3px)}}
+.tile.kb{outline:3px dashed var(--saffron);outline-offset:3px}
 .bottombar{display:flex;gap:8px;padding:6px 10px 10px;flex:none;height:72px}
 .hbtn{flex:1;border-radius:14px;background:var(--cream);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.28);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:14px;min-width:0}
@@ -275,21 +301,22 @@ button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
   <section id="game" class="screen" aria-label="Oyun">
     <div class="topbar">
       <button class="iconbtn" id="gMenu" aria-label="Menü"><span class="burger"></span></button>
-      <div class="lvl" id="gTitle">Kilim 1</div>
+      <div class="lvl"><span id="gTitle">Kilim 1</span><i id="gProg" role="progressbar" aria-label="Bulunan kelimeler" aria-valuemin="0"><b></b></i></div>
       <div class="coinbox" id="gCoinbox"><span class="coin"></span><span id="gCoins">0</span></div>
     </div>
-    <div id="loom"></div>
-    <div id="pillwrap"><div id="pill"></div></div>
+    <div id="loom" role="list" aria-label="Kilim satırları"></div>
+    <div id="pillwrap"><div id="pill" aria-hidden="true"></div></div>
+    <div id="sr" class="sr" aria-live="polite"></div>
     <div id="spin">
       <div id="ring"></div>
-      <svg id="thread"><polyline points=""/></svg>
+      <svg id="thread" aria-hidden="true"><polyline class="under" points=""/><polyline points=""/><polyline class="hi" points=""/></svg>
       <div id="tiles"></div>
-      <button id="shuf" aria-label="Karıştır">⟲</button>
+      <button id="shuf" aria-label="Harfleri karıştır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
     </div>
     <div class="bottombar">
-      <button class="hbtn" id="hHint"><span>İp Ucu</span><span class="cost"><span class="coin sm"></span>25</span></button>
-      <button class="hbtn" id="hShuttle"><span>Mekik</span><span class="cost"><span class="coin sm"></span>60</span></button>
-      <button class="hbtn" id="hFirst"><span>Şans Harfi</span><span class="cost"><span class="coin sm"></span>15</span></button>
+      <button class="hbtn" id="hHint" aria-label="İp ucu, 25 altın: en kısa kelimenin bir harfini aç"><span>İp Ucu</span><span class="cost"><span class="coin sm"></span>25</span></button>
+      <button class="hbtn" id="hShuttle" aria-label="Mekik, 60 altın: bir kelimeyi tamamen aç"><span>Mekik</span><span class="cost"><span class="coin sm"></span>60</span></button>
+      <button class="hbtn" id="hFirst" aria-label="Şans harfi, 15 altın: rastgele bir kutuyu aç"><span>Şans Harfi</span><span class="cost"><span class="coin sm"></span>15</span></button>
       <button class="jarbtn" id="jarBtn" aria-label="Kavanoz"><span class="jar"><i id="jarFill"></i></span><span id="jarTxt">0/5</span></button>
     </div>
   </section>
@@ -314,19 +341,20 @@ button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 </div>
 
 <!-- Kazanma -->
-<div class="ov" id="win">
+<div class="ov" id="win" role="dialog" aria-modal="true" aria-label="Kilim tamamlandı">
   <div class="panel">
     <h2 id="wTitle">KİLİM TAMAMLANDI!</h2>
     <div id="winKilim"></div>
-    <div class="stars" id="wStars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="stars" id="wStars" role="img" aria-label=""><span>★</span><span>★</span><span>★</span></div>
     <div class="earn"><span>+<b id="wCoins">0</b></span><span class="coin"></span></div>
+    <div class="wstat" id="wStat"></div>
     <button class="btn" id="wNext">Sonraki Kilim</button>
     <button class="btn ghost" id="wHome">Ana Menü</button>
   </div>
 </div>
 
 <!-- Oyun menüsü -->
-<div class="ov" id="menu">
+<div class="ov" id="menu" role="dialog" aria-modal="true" aria-label="Mola">
   <div class="panel">
     <h2>Mola</h2>
     <button class="btn" id="mContinue">Devam Et</button>
@@ -340,7 +368,7 @@ button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 </div>
 
 <!-- Nasıl oynanır -->
-<div class="ov" id="help">
+<div class="ov" id="help" role="dialog" aria-modal="true" aria-label="Nasıl oynanır">
   <div class="panel">
     <h2>Nasıl Oynanır?</h2>
     <div class="hcard" id="hCard"><div class="hart" id="hArt"></div><p id="hText"></p></div>
@@ -394,7 +422,9 @@ function prepWords(src){
   const T=[...new Set(norm(src&&src.targets))];
   const ts=new Set(T);
   const E=[...new Set(norm(src&&src.extra))].filter(w=>!ts.has(w));
-  return{T,E};
+  // valid as hidden (bonus) words, but never chosen as a row in the kilim (inflected forms, slang, rare words)
+  const N=new Set(norm(src&&src.noTarget));
+  return{T,E,N};
 }
 
 /* 1000 levels, difficulty rises by stage: more letters, more words, rarer words, fewer 3-letter words */
@@ -428,10 +458,11 @@ function pickTargets(seed,sub,max,st,rnd,isT){
   return chosen.sort((a,b)=>(a.length-b.length)||trCmp(a,b));
 }
 
-function genLevels(T,E){
-  E=E||[];
+function genLevels(T,E,N){
+  E=E||[];N=N||new Set();
+  T=T.filter(w=>!N.has(w));
   const tS=new Set(T);const isT=w=>tS.has(w)?1:0;
-  const infoT=T.map(prep),infoA=infoT.concat(E.map(prep));
+  const infoT=T.map(prep),infoA=infoT.concat(E.filter(w=>!N.has(w)).map(prep));
   const subOf=(s,src)=>(src==='T'?infoT:infoA).filter(o=>o.len>=3&&fits(o,s.c,s.len)).map(o=>o.w);
   const rnd=mulberry32(20240917);
   const used=new Set(),out=[];
@@ -467,8 +498,20 @@ function genLevels(T,E){
 
 let SRC=(WORDS&&typeof WORDS==='object')?WORDS:FALLBACK;
 let WL=prepWords(SRC);
-let LEVELS=genLevels(WL.T,WL.E);
-if(!LEVELS.length){SRC=FALLBACK;WL=prepWords(FALLBACK);LEVELS=genLevels(WL.T,WL.E);}
+/* level generation takes a noticeable moment on slow phones, so the result is cached per word list */
+const GEN_VER=2;
+function levelSig(wl){let h=2166136261;const add=w=>{for(let i=0;i<w.length;i++){h^=w.charCodeAt(i);h=Math.imul(h,16777619);}h^=44;h=Math.imul(h,16777619);};
+  wl.T.forEach(add);add('|');wl.E.forEach(add);add('|');[...wl.N].forEach(add);return GEN_VER+'.'+(h>>>0).toString(36)+'.'+wl.T.length+'.'+wl.E.length;}
+function cachedLevels(wl){
+  const K='harfKilimi.levels',sig=levelSig(wl);
+  try{const c=JSON.parse(localStorage.getItem(K)||'null');
+    if(c&&c.sig===sig&&Array.isArray(c.lv)&&c.lv.length)return c.lv.map(a=>({seed:a[0],targets:a[1].split(','),letters:[...a[2]],nazar:a[3]}));}catch(e){}
+  const lv=genLevels(wl.T,wl.E,wl.N);
+  try{localStorage.setItem(K,JSON.stringify({sig,lv:lv.map(l=>[l.seed,l.targets.join(','),l.letters.join(''),l.nazar])}));}catch(e){}
+  return lv;
+}
+let LEVELS=cachedLevels(WL);
+if(!LEVELS.length){SRC=FALLBACK;WL=prepWords(FALLBACK);LEVELS=genLevels(WL.T,WL.E,WL.N);}
 const DICTC=WL.T.concat(WL.E).map(prep);
 
 /* ================= state ================= */
@@ -489,7 +532,7 @@ let AC=null,MG=null;
 function ensureAudio(){
   if(!S.settings.sound)return;
   if(!AC){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();MG=AC.createGain();MG.gain.value=.15;MG.connect(AC.destination);}catch(e){AC=null;return;}}
-  if(AC.state==='suspended')AC.resume().catch(()=>{});
+  if(AC.state!=='running')AC.resume().catch(()=>{});
 }
 function tone(f,dur,type,when,vol){
   if(!S.settings.sound||!AC)return;
@@ -509,32 +552,42 @@ const SND={
 };
 function vib(p){if(navigator.vibrate&&S.settings.vibe){try{navigator.vibrate(p);}catch(e){}}}
 document.addEventListener('pointerdown',ensureAudio,{capture:true,passive:true});
+document.addEventListener('keydown',ensureAudio,{capture:true,passive:true});
 
 /* ================= toast ================= */
 let toastT=0;
+function say(msg){const r=$('#sr');r.textContent='';setTimeout(()=>{r.textContent=msg;},30);}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 
 /* ================= screens / navigation ================= */
 let curScreen='home';
+let retGame=false; // map/shop was opened from the pause menu: back returns to the game
 function showScreen(name){
+  if(name==='home'||name==='game')retGame=false;
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id===name));
   if(name!=='home'&&curScreen==='home'){try{history.pushState({hk:1},'');}catch(e){}}
   curScreen=name;
   if(name==='home')renderHome();
   if(name==='map')renderMap();
   if(name==='shop')renderShop();
-  if(name==='game')requestAnimationFrame(layout);
+  if(name==='game'){requestAnimationFrame(layout);checkWin();}
 }
+function backFromSub(){if(retGame&&G){showScreen('game');return;}goHome();}
 function goHome(){closeOv('menu');closeOv('win');
   if(history.state&&history.state.hk){try{history.back();return;}catch(e){}}
   showScreen('home');}
 window.addEventListener('popstate',()=>{
   for(const id of ['help','menu']) if($('#'+id).classList.contains('on')){closeOv(id);if(id==='help')finishHelp();
     if(curScreen!=='home'){try{history.pushState({hk:1},'');}catch(e){}}return;}
+  if(retGame&&G&&(curScreen==='map'||curScreen==='shop')&&!$('#win').classList.contains('on')){
+    try{history.pushState({hk:1},'');}catch(e){}showScreen('game');return;}
   closeOv('win');curScreen='x';showScreen('home');
 });
-function openOv(id){$('#'+id).classList.add('on');}
-function closeOv(id){$('#'+id).classList.remove('on');if(id==='win')$$('.confetti').forEach(c=>c.remove());}
+let ovFocus={};
+function openOv(id){const o=$('#'+id);if(o.classList.contains('on'))return;ovFocus[id]=document.activeElement;o.classList.add('on');
+  const f=o.querySelector('.btn:not(.ghost),.btn');if(f)setTimeout(()=>{try{f.focus({preventScroll:true});}catch(e){}},30);}
+function closeOv(id){const o=$('#'+id);const was=o.classList.contains('on');o.classList.remove('on');if(id==='win')$$('.confetti').forEach(c=>c.remove());
+  if(was&&ovFocus[id]&&document.contains(ovFocus[id])){try{ovFocus[id].focus({preventScroll:true});}catch(e){}}ovFocus[id]=null;}
 
 function syncToggles(){$$('.tog').forEach(b=>b.setAttribute('aria-checked',S.settings[b.dataset.k]?'true':'false'));}
 $$('.tog').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;S.settings[k]=!S.settings[k];save();syncToggles();
@@ -583,10 +636,10 @@ function renderMap(){
   if(show<total)grid.appendChild(el('div','mapfoot','Daha '+(total-show)+' kilim seni bekliyor…'));
   const cur=grid.querySelector('.cur');if(cur)requestAnimationFrame(()=>cur.scrollIntoView({block:'center'}));
 }
-$('#mBack').addEventListener('click',goHome);
-$('#sBack').addEventListener('click',goHome);
+$('#mBack').addEventListener('click',backFromSub);
+$('#sBack').addEventListener('click',backFromSub);
 $('#bShop').addEventListener('click',()=>showScreen('shop'));
-$('#mShop').addEventListener('click',()=>{closeOv('menu');showScreen('shop');});
+$('#mShop').addEventListener('click',()=>{closeOv('menu');showScreen('shop');retGame=true;});
 
 /* ================= themes (Çarşı) ================= */
 const P_DIAG='repeating-linear-gradient(45deg,#F4E9D8 0 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,#F4E9D8 0 2px,transparent 2px 22px)';
@@ -713,21 +766,30 @@ function startLevel(i){
   renderGame();
   showScreen('game');
   layout();
-  if(G.found.size===L.targets.length){G.busy=true;setTimeout(win,400);}
+  checkWin(400);
+}
+/* the level is finished: show the win panel, but only while the game screen is open */
+function checkWin(ms){
+  if(!G||G.won||G.found.size!==G.L.targets.length)return;
+  G.busy=true;clearTimeout(G.winT);
+  G.winT=setTimeout(()=>{if(curScreen==='game'&&!G.won)win();},ms==null?400:ms);
 }
 function renderGame(){
   $('#gTitle').textContent='Kilim '+(G.idx+1);
-  updateCoins();updateJar();renderLoom();renderTiles();
+  updateCoins();updateJar();renderLoom();renderTiles();updateProg();
   const p=$('#pill');p.className='';p.textContent='';
 }
-function updateCoins(){$('#gCoins').textContent=S.coins;$('#hCoins').textContent=S.coins;}
+function updateCoins(){$('#gCoins').textContent=S.coins;$('#hCoins').textContent=S.coins;
+  [['#hHint',25],['#hShuttle',60],['#hFirst',15]].forEach(([id,c])=>$(id).classList.toggle('poor',S.coins<c));}
+function updateProg(){if(!G)return;const n=G.L.targets.length,f=G.found.size;const b=$('#gProg');
+  b.firstChild.style.width=(f/n*100)+'%';b.setAttribute('aria-valuemax',n);b.setAttribute('aria-valuenow',f);b.setAttribute('aria-valuetext',f+' / '+n+' kelime');}
 function updateJar(){const n=S.jar%5;$('#jarFill').style.height=(n/5*100)+'%';$('#jarTxt').textContent=n+'/5';}
 
 function renderLoom(){
   const loom=$('#loom');loom.innerHTML='';
   G.rows=[];
   G.L.targets.forEach((w,r)=>{
-    const row=el('div','row');row.style.setProperty('--c',COLORS[r%COLORS.length]);
+    const row=el('div','row');row.style.setProperty('--c',COLORS[r%COLORS.length]);row.setAttribute('role','listitem');
     const inner=el('div','rowin');inner.appendChild(el('div','stripe'));
     const cells=el('div','cells');
     const solved=G.found.has(w);const rev=S.cur.revealed[r]||[];
@@ -736,9 +798,12 @@ function renderLoom(){
       else if(rev.includes(j)){c.classList.add('rev');c.textContent=ch;c.style.animation='none';}
       cells.appendChild(c);});
     if(solved)row.classList.add('solved');
+    cells.setAttribute('aria-hidden','true');rowLabel(row,w,solved,rev);
     inner.appendChild(cells);row.appendChild(inner);loom.appendChild(row);G.rows.push(row);
   });
 }
+function rowLabel(row,w,solved,rev){
+  row.setAttribute('aria-label',solved?w+', bulundu':w.length+' harfli kelime'+(rev&&rev.length?', açık harfler: '+[...w].map((c,j)=>rev.includes(j)?c:'?').join(' '):''));}
 function renderTiles(){
   const box=$('#tiles');box.innerHTML='';G.tiles=[];
   G.L.letters.forEach((ch,k)=>{const t=el('div','tile'+(k===G.L.nazar?' nazar':''),ch);box.appendChild(t);G.tiles.push(t);});
@@ -787,7 +852,7 @@ const spinEl=$('#spin');
 function localPt(e){const r=spinEl.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 function hitTile(p,f){const lim=G.tile*f;for(let k=0;k<G.tiles.length;k++){const q=G.pos[G.slot[k]];if(q&&Math.hypot(p.x-q.x,p.y-q.y)<=lim)return k;}return -1;}
 function drawThread(){
-  const pl=$('#thread polyline');if(!G||!G.sel.length){pl.setAttribute('points','');return;}
+  const pl={setAttribute:(k,v)=>$$('#thread polyline').forEach(x=>x.setAttribute(k,v))};if(!G||!G.sel.length){pl.setAttribute('points','');return;}
   const pts=G.sel.map(k=>{const q=G.pos[G.slot[k]];return q.x.toFixed(1)+','+q.y.toFixed(1);});
   if(G.finger)pts.push(G.finger.x.toFixed(1)+','+G.finger.y.toFixed(1));
   pl.setAttribute('points',pts.join(' '));
@@ -847,7 +912,7 @@ function submit(sel){
     S.score+=pts;
     pillState(word,'ok');
     floatText(G.rows[r],'+'+pts+(nz?' ×2':''),nz);
-    solveRow(r,true);
+    solveRow(r,true);say(word+' bulundu, '+pts+' puan');
     return;
   }
   if(G.bonusAll.has(word)){
@@ -858,7 +923,7 @@ function submit(sel){
     else toast('Gizli kelime! Kavanoza eklendi');
     save();return;
   }
-  pillState(word,'bad');vib(60);SND.bad();
+  pillState(word,'bad');vib(60);SND.bad();say(word+' kelime değil');
 }
 function pulse(node,cls){cls=cls||'pulse';node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);setTimeout(()=>node.classList.remove(cls),500);}
 function floatText(node,txt,nz){const r=node.getBoundingClientRect();const f=el('div','float'+(nz?' nz':''),txt);
@@ -877,17 +942,25 @@ function solveRow(r,byPlayer){
   const w=G.L.targets[r];if(G.found.has(w))return;
   G.found.add(w);S.cur.found.push(w);delete S.cur.revealed[r];
   save();
-  const row=G.rows[r];const cells=[...row.querySelectorAll('.cell')];
+  const row=G.rows[r];rowLabel(row,w,true);const cells=[...row.querySelectorAll('.cell')];
   cells.forEach((c,j)=>setTimeout(()=>{c.classList.remove('rev');c.style.animation='';c.textContent=w[j];c.classList.add('on');setTimeout(()=>{c.style.animation='none';},260);},j*60));
-  setTimeout(()=>row.classList.add('solved'),RM?0:40);
+  setTimeout(()=>row.classList.add('solved'),RM?0:40);updateProg();
+  if(!RM){row.classList.remove('woven');void row.offsetWidth;row.classList.add('woven');setTimeout(()=>row.classList.remove('woven'),1200);}
   vib(20);SND.ok();
-  if(G.found.size===G.L.targets.length){G.busy=true;setTimeout(win,Math.max(700,cells.length*60+450));}
+  checkWin(Math.max(700,cells.length*60+450));
 }
 
 /* ---------- hints ---------- */
 function spend(cost){
   if(S.coins<cost){pulse($('#gCoinbox'),'shake');toast('Yeterli altının yok');vib(60);SND.bad();return false;}
   S.coins-=cost;updateCoins();return true;
+}
+function revealCell(r,j){
+  const w=G.L.targets[r];const rev=S.cur.revealed[r]||[];if(!rev.includes(j))rev.push(j);S.cur.revealed[r]=rev;S.cur.hints++;save();
+  if(rev.length>=w.length){solveRow(r,false);return;}
+  const c=G.rows[r].querySelectorAll('.cell')[j];c.textContent=w[j];c.style.animation='';c.classList.add('rev');setTimeout(()=>{c.style.animation='none';},260);
+  rowLabel(G.rows[r],w,false,rev);say((r+1)+'. satırda '+(j+1)+'. harf: '+w[j]);
+  SND.tap();vib(10);
 }
 function unsolved(){return G.L.targets.map((w,r)=>r).filter(r=>!G.found.has(G.L.targets[r]));}
 $('#hHint').addEventListener('click',()=>{
@@ -896,11 +969,7 @@ $('#hHint').addEventListener('click',()=>{
   const w=G.L.targets[r];const rev=S.cur.revealed[r]||[];
   const free=[...w].map((_,j)=>j).filter(j=>!rev.includes(j));if(!free.length){solveRow(r,false);return;}
   if(!spend(25))return;
-  const j=free[Math.floor(Math.random()*free.length)];
-  rev.push(j);S.cur.revealed[r]=rev;S.cur.hints++;save();
-  if(rev.length>=w.length){solveRow(r,false);return;}
-  const c=G.rows[r].querySelectorAll('.cell')[j];c.textContent=w[j];c.style.animation='';c.classList.add('rev');setTimeout(()=>{c.style.animation='none';},260);
-  SND.tap();vib(10);
+  revealCell(r,free[0]);
 });
 $('#hShuttle').addEventListener('click',()=>{
   if(!G||G.busy)return;const u=unsolved();if(!u.length)return;
@@ -923,24 +992,53 @@ $('#hFirst').addEventListener('click',()=>{
   if(!opts.length)return;
   if(!spend(15))return;
   const [r,j]=opts[Math.floor(Math.random()*opts.length)];
-  const w=G.L.targets[r];const rev=S.cur.revealed[r]||[];rev.push(j);S.cur.revealed[r]=rev;S.cur.hints++;save();
-  if(rev.length>=w.length){solveRow(r,false);return;}
-  const c=G.rows[r].querySelectorAll('.cell')[j];c.textContent=w[j];c.style.animation='';c.classList.add('rev');setTimeout(()=>{c.style.animation='none';},260);
-  SND.tap();vib(10);
+  revealCell(r,j);
 });
 $('#shuf').addEventListener('click',doShuffle);
-$('#jarBtn').addEventListener('click',()=>{const n=S.jar%5;toast('Kavanoz: '+n+'/5 · Bu kilimde '+G.bonus.size+' gizli kelime');});
+$('#jarBtn').addEventListener('click',()=>{const n=S.jar%5;const b=[...G.bonus];
+  toast('Kavanoz: '+n+'/5'+(b.length?' · '+b.slice(-6).join(', '):' · Bu kilimde henüz gizli kelime yok'));});
+
+/* ---------- keyboard play (desktop, external keyboards, accessibility) ---------- */
+const TWIN={'I':'İ','İ':'I','C':'Ç','Ç':'C','S':'Ş','Ş':'S','G':'Ğ','Ğ':'G','O':'Ö','Ö':'O','U':'Ü','Ü':'U'};
+function kbPick(ch){
+  const free=k=>!G.sel.includes(k);
+  let k=G.L.letters.findIndex((c,i)=>c===ch&&free(i));
+  if(k<0&&TWIN[ch])k=G.L.letters.findIndex((c,i)=>c===TWIN[ch]&&free(i));
+  return k;
+}
+function kbClear(){G.sel=[];G.tiles.forEach(t=>t.classList.remove('sel'));$('#pill').className='';drawThread();}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const open=['help','menu','win'].find(id=>$('#'+id).classList.contains('on'));
+  if(open){
+    if(e.key==='Escape'){e.preventDefault();if(open==='help')closeHelp();else if(open==='menu')closeOv('menu');}
+    return;
+  }
+  if(curScreen==='map'||curScreen==='shop'){if(e.key==='Escape'){e.preventDefault();backFromSub();}return;}
+  if(curScreen!=='game'||!G||G.pid!=null)return;
+  if(e.key==='Escape'){e.preventDefault();if(G.sel.length)kbClear();else{syncToggles();openOv('menu');}return;}
+  if(G.busy)return;
+  if(e.key==='Enter'){if(!G.sel.length)return;e.preventDefault();const sel=G.sel.slice();kbClear();submit(sel);return;}
+  if(e.key==='Backspace'){if(!G.sel.length)return;e.preventDefault();G.sel.pop();refreshSel();if(!G.sel.length)$('#pill').className='';return;}
+  if(e.key===' '&&document.activeElement&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();if(!G.sel.length)doShuffle();return;}
+  if(e.key.length!==1)return;
+  const ch=trUp(e.key);if(AI[ch]==null)return;
+  const k=kbPick(ch);
+  if(k<0){pulse($('#pill'),'bad');vib(20);return;}
+  e.preventDefault();G.sel.push(k);refreshSel();SND.add(G.sel.length-1);
+});
 
 /* ---------- menu ---------- */
 $('#gMenu').addEventListener('click',()=>{syncToggles();openOv('menu');});
 $('#mContinue').addEventListener('click',()=>closeOv('menu'));
-$('#mMap').addEventListener('click',()=>{closeOv('menu');showScreen('map');});
+$('#mMap').addEventListener('click',()=>{closeOv('menu');showScreen('map');retGame=true;});
 $('#mHelp').addEventListener('click',()=>{closeOv('menu');openHelp();});
 $('#mHome').addEventListener('click',goHome);
 $('#menu').addEventListener('click',e=>{if(e.target.id==='menu')closeOv('menu');});
 
 /* ---------- win ---------- */
 function win(){
+  if(!G||G.won)return;G.won=true;closeOv('menu');
   const idx=G.idx;const h=S.cur?S.cur.hints:0;
   const stars=h===0?3:(h<=2?2:1);
   const first=S.stars[idx]==null;
@@ -951,6 +1049,10 @@ function win(){
   $('#wTitle').textContent=trUp('kilim ')+(idx+1)+' '+trUp('tamamlandı!');
   const wk=$('#winKilim');wk.innerHTML='';wk.appendChild(miniKilim(G.L.targets.length,true));
   $('#wCoins').textContent=earned;
+  $('#wStars').setAttribute('aria-label',stars+' yıldız');
+  const ws=$('#wStat');ws.innerHTML='';ws.appendChild(el('span',null,'Puan '+S.score));
+  if(G.bonus.size)ws.appendChild(el('span',null,G.bonus.size+' gizli kelime'));
+  say(trLow('Kilim ')+(idx+1)+' tamamlandı, '+stars+' yıldız, '+earned+' altın');
   const ss=$$('#wStars span');ss.forEach(s=>s.classList.remove('on'));
   ss.forEach((s,i)=>{if(i<stars)setTimeout(()=>s.classList.add('on'),600+i*220);});
   $('#wNext').textContent=idx+1<LEVELS.length?'Sonraki Kilim':'Sandığa Git';
